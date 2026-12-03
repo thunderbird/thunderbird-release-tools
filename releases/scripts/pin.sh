@@ -98,6 +98,7 @@ else
         sed -i -e "0,/^#[[:space:]]*GECKO_HEAD_REV:/{s/^#[[:space:]]*GECKO_HEAD_REV:/GECKO_HEAD_REV:/}" "$gecko_rev_yml"
     fi
 
+
     # Enter Firefox directory
     cd ..
 
@@ -142,8 +143,12 @@ if nothing_to_commit; then
         echo_info "you are already pinned to the latest tag"
     fi
 else
-    # Commit version bump
-    commit_msg="No bug - Pin to mozilla-$branch (${pin_tag}/${pin_rev:0:12}). r+a=release"
+    # Commit pin
+    if opt_passed "${valid_args[tip]}"; then
+        commit_msg="No bug - Pin to mozilla-$branch tip (${pin_tag}). r+a=release"
+    else
+        commit_msg="No bug - Pin to mozilla-$branch (${pin_tag}/${pin_rev:0:12}). r+a=release"
+    fi
 
     git_wrap add "$gecko_rev_yml"
     git_wrap commit -q -m "$commit_msg"

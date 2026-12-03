@@ -90,7 +90,7 @@ lando_wrap push-commits --lando-repo thunderbird-desktop-$branch
 result=$?
 set -e
 
-if ! [ -z $result ]; then
+if [ $result -ne 0 ]; then
     if [[ $result == 255 ]]; then
         echo_warn "landing cancelled"
     else

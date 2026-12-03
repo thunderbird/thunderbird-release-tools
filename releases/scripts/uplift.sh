@@ -227,7 +227,7 @@ if [ "$using_phab" = true ]; then
 
 
     # Remove any existing reviewers/approvers from commit message
-    sed -i -E "1 s/\s(r|r\+a|a)=[#A-Za-z0-9]+//g" $msg_file
+    sed -i -E "1 s/\s(r|r\+a|a)(=|\?)[-!#A-Za-z0-9]+//g" $msg_file
 
     # Add reviewer(s) and specified approver to commit message
     if [[ "$reviewers" == "$approver" ]]; then
