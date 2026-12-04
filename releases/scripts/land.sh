@@ -8,9 +8,10 @@ set -e
 
 
 usage() {
-    printf "\e[1;97musage:\033[0m $(basename "$0") [--help/-h] branch\n"
+    printf "\e[1;97musage:\033[0m $(basename "$0") [--help/-h|--force/-f] branch\n"
     printf "lands local patches to remote Thunderbird branch, then updates local repo with remote changes\n"
-    printf "for safety, remote branch must always be specified\n\n"
+    printf "for safety, remote branch must always be specified\n"
+    printf "pass -f to land to remote branch that differs from local branch\n\n"
 
     printf "\e[92m100%% organic\e[0m\n"
     printf "\e[32mmade without ai\e[0m\n"
@@ -56,6 +57,7 @@ lando_wrap() {
 # Parse arguments
 declare -A valid_args=(
     [help]='h help'
+    [force]='f force'
 )
 parse_args valid_args[@] 1 "$@"
 
@@ -74,13 +76,20 @@ elif [ $# -eq 0 ]; then
 fi
 
 
-# Switch to appropriate branch
+# Verify that local branch matches specified remote branch
 branch="${PARAMS[0]}"
 cur_branch=$(git rev-parse --abbrev-ref HEAD)
 
 if [[ "$cur_branch" != "$branch" ]]; then
-    echo_err "local branch \`$cur_branch\` does not match specified remote branch \`$branch\`"
-    exit -1
+    mismatch_msg="local branch \`$cur_branch\` does not match specified remote branch \`$branch\`"
+
+    if opt_passed "${valid_args[force]}"; then
+        echo_warn "$mismatch_msg"
+    else
+        echo_err "$mismatch_msg"
+        echo_info "pass \`--force\` to land anyway"
+        exit -1
+    fi
 fi
 
 

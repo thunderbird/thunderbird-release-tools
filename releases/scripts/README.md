@@ -12,20 +12,24 @@ Usage: `bump.sh [--help/-h] [major|minor|patch]`
 
 Lands local patches to remote Thunderbird branch, then updates local repo with remote changes.
 
+Pass -f to land to remote branch that differs from local branch.
+
 *For safety, remote branch must always be specified*
 
-Usage: `land.sh [--help/-h] branch`
+Usage: `land.sh [--help/-h|--force/-f] branch`
 
 
 # pin.sh
 
-Pins checkout to the latest version of Firefox on the current branch.
+Pins checkout to the latest Firefox release tag for the current branch.
 
-Pass -t to pin to tip instead.
+Pass -t to pin to current tip revision.
+
+Pass -d to pin to default tip (no revision).
 
 *Requires Firefox checkout*
 
-Usage: `pin.sh [--help/-h|--tip/-t]`
+Usage: `pin.sh [--help/-h|--tip/-t|--default/-d]`
 
 
 # prep.sh

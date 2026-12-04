@@ -8,9 +8,10 @@ set -e
 
 
 usage() {
-    printf "\e[1;97musage:\033[0m $(basename "$0") [--help/-h|--tip/-t]\n"
-    printf "pins checkout to the latest version of Firefox on the current branch\n"
-    printf "pass -t to pin to tip instead\n\n"
+    printf "\e[1;97musage:\033[0m $(basename "$0") [--help/-h|--tip/-t|--default/-d]\n"
+    printf "pins checkout to the latest Firefox release tag for the current branch\n"
+    printf "pass -t to pin to current tip revision\n"
+    printf "pass -d to pin to default tip (no revision)\n\n"
 
     printf "\e[92m100%% organic\e[0m\n"
     printf "\e[32mmade without ai\e[0m\n"
@@ -24,11 +25,22 @@ nothing_to_commit() {
     fi
 }
 
+enable_gecko_rev() {
+    # Uncomment GECKO_HEAD_REV on disk
+    sed -i -e "0,/^[[:space:]]*$/{s/^#[[:space:]]*GECKO_HEAD_REV:/GECKO_HEAD_REV:/}" "$gecko_rev_yml"
+}
+
+disable_gecko_rev() {
+    # Comment out GECKO_HEAD_REV on disk
+    sed -i -e "0,/^[[:space:]]*$/{s/^[[:space:]]*GECKO_HEAD_REV:/# GECKO_HEAD_REV:/}" "$gecko_rev_yml"
+}
+
 
 # Parse arguments
 declare -A valid_args=(
     [help]='h help'
     [tip]='t tip'
+    [default]='d default'
 )
 parse_args valid_args[@] 0 "$@"
 
@@ -83,19 +95,38 @@ rel_tag_re="FIREFOX_${ver_re}_(RELEASE|BUILD[0-9]+)"
 
 
 # If pinning to tip
-if opt_passed "${valid_args[tip]}"; then
+if opt_passed "${valid_args[tip]}" || opt_passed "${valid_args[default]}"; then
     # Set pin tag to default
     pin_tag="default"
 
-    # Comment out GECKO_HEAD_REV on disk
-    sed -i -e "s/^[[:space:]]*GECKO_HEAD_REV:/# GECKO_HEAD_REV:/" "$gecko_rev_yml"
+    # If pinning to default tip
+    if opt_passed "${valid_args[default]}"; then
+        # Echo pinning message
+        echo_info "pinning to default tip"
+    
+        disable_gecko_rev
+    else
+        # Echo pinning message
+        echo_info "pinning to tip revision"
 
-    # Echo tag pinning message
-    echo_info "pinning to tip"
+        # GECKO_HEAD_REF can stay "default", because GECKO_HEAD_REV overrides it
+        enable_gecko_rev
+
+
+        # Enter Firefox directory
+        cd ..
+
+        # Retrieve Mercurial revision associated with Firefox tip revision
+        git_wrap fetch origin "$branch"
+        pin_rev=$(git2hg firefox $(git rev-parse $branch))
+
+        # Return to Thunderbird directory
+        cd "$git_root"
+    fi
 else
     # Ensure that GECKO_HEAD_REV is not commented out
     if ! grep -qG "^[[:space:]]*GECKO_HEAD_REV:" "$gecko_rev_yml"; then
-        sed -i -e "0,/^#[[:space:]]*GECKO_HEAD_REV:/{s/^#[[:space:]]*GECKO_HEAD_REV:/GECKO_HEAD_REV:/}" "$gecko_rev_yml"
+        enable_gecko_rev
     fi
 
 
@@ -103,7 +134,7 @@ else
     cd ..
 
     # Get tag to pin
-    git_wrap fetch -q origin
+    git_wrap fetch origin "$branch"
     tags=(
         $(git for-each-ref --sort=creatordate --format '%(refname)' refs/tags |
         grep -oE "($base_tag|$rel_tag_re)")
@@ -124,31 +155,40 @@ else
     # Return to Thunderbird directory
     cd "$git_root"
 
-    # Write pin revision to disk
-    echo_info "pinning revision $pin_rev"
-    sed -i -e "s/^GECKO_HEAD_REV:.*$/GECKO_HEAD_REV: $pin_rev/" "$gecko_rev_yml"
 
-    # Echo tag pinning message
+    # Echo pinning message
     echo_info "pinning tag $pin_tag"
 fi
 
 # Write pin tag to disk
 sed -i -e "s/^GECKO_HEAD_REF:.*$/GECKO_HEAD_REF: $pin_tag/" "$gecko_rev_yml"
 
+# If there is a revision to pin, write revision to disk
+if [ -n "$pin_rev" ]; then
+    echo_info "pinning revision $pin_rev"
+    sed -i -e "s/^GECKO_HEAD_REV:.*$/GECKO_HEAD_REV: $pin_rev/" "$gecko_rev_yml"
+fi
+
 
 if nothing_to_commit; then
     if opt_passed "${valid_args[tip]}"; then
-        echo_info "you are already pinned to tip"
+        echo_info "you are already pinned to default tip"
+    elif opt_passed "${valid_args[default]}"; then
+        echo_info "you are already pinned to tip revision"
     else
         echo_info "you are already pinned to the latest tag"
     fi
 else
     # Commit pin
+    commit_msg="No bug - Pin to mozilla-$branch"
     if opt_passed "${valid_args[tip]}"; then
-        commit_msg="No bug - Pin to mozilla-$branch tip (${pin_tag}). r+a=release"
+        commit_msg="$commit_msg tip (${pin_tag})."
+    elif opt_passed "${valid_args[tip]}"; then
+        commit_msg="$commit_msg tip (${pin_tag}/${pin_rev:0:12})."
     else
-        commit_msg="No bug - Pin to mozilla-$branch (${pin_tag}/${pin_rev:0:12}). r+a=release"
+        commit_msg="$commit_msg (${pin_tag}/${pin_rev:0:12})."
     fi
+    commit_msg="$commit_msg r+a=release"
 
     git_wrap add "$gecko_rev_yml"
     git_wrap commit -q -m "$commit_msg"
