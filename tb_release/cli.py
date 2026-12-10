@@ -9,13 +9,29 @@ from pathlib import Path
 
 # subcommand -> (script path in the repository, description)
 COMMANDS = {
+    "bugzilla-queries": (
+        "reports/bugzilla-queries/bugzilla-queries.py",
+        "Generate a page of Bugzilla queries for releases",
+    ),
     "bump": (
         "releases/scripts/bump.sh",
         "Bump the version of the current branch and commit it",
     ),
+    "changes-since-pin": (
+        "releases/scripts/changes-since-pin.sh",
+        "List Firefox changes that landed since the pinned revision",
+    ),
+    "check-langpacks": (
+        "releases/atn/check_langpacks.py",
+        "Check the brand name and version of language packs that ATN offers",
+    ),
     "land": (
         "releases/scripts/land.sh",
         "Land patches to remote Thunderbird branch, then update local repo with remote changes",
+    ),
+    "merge": (
+        "merges/scripts/tb-merge.sh",
+        "Merge main into autoland (or vice versa) through Lando, then restore .gecko_rev.yml",
     ),
     "pin": (
         "releases/scripts/pin.sh",
@@ -25,14 +41,6 @@ COMMANDS = {
         "releases/scripts/prep.sh",
         "Switch to a branch and sync it to the remote tip",
     ),
-    "uplift": (
-        "releases/scripts/uplift.sh",
-        "Uplift a changeset to the current checkout with an approver",
-    ),
-    "changes-since-pin": (
-        "releases/scripts/changes-since-pin.sh",
-        "List Firefox changes that landed since the pinned revision",
-    ),
     "schedule": (
         "releases/schedule/thunderbird_schedule.py",
         "Generate a release schedule; optionally write it to Calendar/Notion",
@@ -41,17 +49,13 @@ COMMANDS = {
         "releases/balrog/strip_partials.py",
         "Strip partial updates from a Balrog release blob",
     ),
-    "check-langpacks": (
-        "releases/atn/check_langpacks.py",
-        "Check the brand name and version of language packs that ATN offers",
-    ),
     "on-schedule": (
         "reports/on-schedule/on-schedule.py",
         "Report how often desktop releases ship on schedule",
     ),
-    "bugzilla-queries": (
-        "reports/bugzilla-queries/bugzilla-queries.py",
-        "Generate a page of Bugzilla queries for releases",
+    "uplift": (
+        "releases/scripts/uplift.sh",
+        "Uplift a changeset to the current checkout with an approver",
     ),
 }
 
