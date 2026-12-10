@@ -17,6 +17,10 @@ COMMANDS = {
         "releases/scripts/land.sh",
         "Land patches to remote Thunderbird branch, then update local repo with remote changes",
     ),
+    "merge": (
+        "merges/scripts/tb-merge.sh",
+        "Merge main into autoland (or vice versa) through Lando, then restore .gecko_rev.yml",
+    ),
     "pin": (
         "releases/scripts/pin.sh",
         "Pin the checkout to the latest Firefox tag on the current branch",
