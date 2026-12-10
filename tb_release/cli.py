@@ -9,6 +9,10 @@ from pathlib import Path
 
 # subcommand -> (script path in the repository, description)
 COMMANDS = {
+    "append-approver": (
+        "releases/scripts/append_approver.py"
+        "Adds approver to a range of commits"
+    ),
     "bump": (
         "releases/scripts/bump.sh",
         "Bump the version of the current branch and commit it",
