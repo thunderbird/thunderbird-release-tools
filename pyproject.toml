@@ -5,6 +5,7 @@ description = "Thunderbird release engineering tools"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "git-filter-repo", # release/append_approver
     "google-api-python-client",  # schedule --write-calendar
     "google-auth-httplib2",  # schedule --write-calendar
     "google-auth-oauthlib",  # schedule --write-calendar

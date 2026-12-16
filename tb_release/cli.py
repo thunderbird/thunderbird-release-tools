@@ -10,8 +10,8 @@ from pathlib import Path
 # subcommand -> (script path in the repository, description)
 COMMANDS = {
     "append-approver": (
-        "releases/scripts/append_approver.py"
-        "Adds approver to a range of commits"
+        "releases/scripts/append_approver.py",
+        "Adds approver to a range of commits",
     ),
     "bugzilla-queries": (
         "reports/bugzilla-queries/bugzilla-queries.py",
