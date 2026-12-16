@@ -18,6 +18,7 @@ uv tool install git+https://github.com/thunderbird/thunderbird-release-tools
 | Tool | Description | Install |
 |------|-------------|---------|
 |`thunderbird-release-cli` |Automates release tasks: pulling/updating repos, pinning gecko revisions, uplifting commits, and bumping version files | `cargo install --git https://github.com/thunderbird/thunderbird-release-tools --bin thunderbird-release-cli` |
+|`tb-release append-approver`|Appends the approver to range of commits.|`tb-release`|
 |`tb-release bugzilla-queries`|Generates a page of Bugzilla queries for release management.|`tb-release`|
 |`tb-release bump`|Bumps the specified version number of the branch you are currently on, and commits the change.|`tb-release`|
 |`tb-release changes-since-pin`|Lists Firefox changes that landed since the revision pinned in `.gecko_rev.yml`.|`tb-release`|
