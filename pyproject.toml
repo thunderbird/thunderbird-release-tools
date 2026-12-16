@@ -25,6 +25,7 @@ packages = ["tb_release"]
 # Bundle the directories holding the scripts that tb-release runs, at the same
 # paths as in the repository (see tb_release/cli.py).
 [tool.hatch.build.targets.wheel.force-include]
+"merges/scripts" = "tb_release/scripts/merges/scripts"
 "releases/scripts" = "tb_release/scripts/releases/scripts"
 "releases/schedule" = "tb_release/scripts/releases/schedule"
 "releases/balrog" = "tb_release/scripts/releases/balrog"

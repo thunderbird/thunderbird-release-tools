@@ -18,17 +18,18 @@ uv tool install git+https://github.com/thunderbird/thunderbird-release-tools
 | Tool | Description | Install |
 |------|-------------|---------|
 |`thunderbird-release-cli` |Automates release tasks: pulling/updating repos, pinning gecko revisions, uplifting commits, and bumping version files | `cargo install --git https://github.com/thunderbird/thunderbird-release-tools --bin thunderbird-release-cli` |
+|`tb-release bugzilla-queries`|Generates a page of Bugzilla queries for release management.|`tb-release`|
 |`tb-release bump`|Bumps the specified version number of the branch you are currently on, and commits the change.|`tb-release`|
-|`tb-release land`|Lands local patches to remote Thunderbird branch, then updates local repo with remote changes.|`tb-release`|
 |`tb-release changes-since-pin`|Lists Firefox changes that landed since the revision pinned in `.gecko_rev.yml`.|`tb-release`|
+|`tb-release check-langpacks`|Checks the brand name and version of language packs that ATN offers.|`tb-release`|
+|`tb-release land`|Lands local patches to remote Thunderbird branch, then updates local repo with remote changes.|`tb-release`|
+|`tb-release merge`|Merges main into autoland (or the reverse) through Lando, then restores `.gecko_rev.yml` if the merge changed it.|`tb-release`|
+|`tb-release on-schedule`|Generates a report on how often desktop releases ship on schedule.|`tb-release`|
 |`tb-release pin`|Pins checkout to the latest Firefox release tag for the current branch.|`tb-release`|
 |`tb-release prep`|Switches to a branch and makes sure the working copy is synced to the branch's remote tip.|`tb-release`|
-|`tb-release uplift`|Uplifts the specified changeset to the current checkout with the specified approver.|`tb-release`|
-|`tb-release bugzilla-queries`|Generates a page of Bugzilla queries for release management.|`tb-release`|
-|`tb-release check-langpacks`|Checks the brand name and version of language packs that ATN offers.|`tb-release`|
-|`tb-release on-schedule`|Generates a report on how often desktop releases ship on schedule.|`tb-release`|
 |`tb-release schedule`|Generates a Desktop, Desktop ESR, or Android release schedule, and optionally writes it to Google Calendar and Notion.|`tb-release`|
 |`tb-release strip-partials`|Strips partial updates from a Balrog release blob.|`tb-release`|
+|`tb-release uplift`|Uplifts the specified changeset to the current checkout with the specified approver.|`tb-release`|
 
 ## Development
 
