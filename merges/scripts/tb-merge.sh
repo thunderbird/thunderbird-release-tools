@@ -2,33 +2,8 @@
 
 set -eu
 
-echo_info() {
-    printf "%b(i)%b %b\n" "\e[1;94m" "\e[0m" "$*"
-}
-
-echo_warn() {
-    printf "%b/!\%b %b\n" "\e[1;93m" "\e[0m" "$*" >&2
-}
-
-echo_err() {
-    printf "%b[x]%b %b\n" "\e[1;91m" "\e[0m" "$*" >&2
-}
-
-hg2git () {
-    # The first parameter should be either "firefox" or "thunderbird"
-    local repo
-    case "$1" in
-        firefox) repo="mozilla-unified" ;;
-        #thunderbird) repo="comm-unified" ;;
-        thunderbird) repo="conduit-testing/comm-infra-testing/" ;;
-        *) echo_err "unknown project: $1"; return 1 ;;
-    esac
-
-    JSON=$(curl -fsSL "https://hg-edge.mozilla.org/$repo/json-pushes?changeset=$2" | jq -r "to_entries[].value")
-    IDX=$(jq -r ".changesets|to_entries[]|select(.value|startswith(\"$2\"))|.key" <<< "$JSON")
-    
-    jq -r ".git_changesets[$IDX]" <<< "$JSON"
-}
+# Include shared functions
+. "$(dirname "$0")/../../releases/scripts/.shared.sh"
 
 usage() {
     cat <<EOF
@@ -67,7 +42,7 @@ fi
 git fetch origin
 PRE=$(git rev-parse "origin/$TO")        # destination before the merge
 if [[ -n "$REV" ]]; then
-  
+
     if [[ $(git cat-file -t "$REV" 2> /dev/null) != "commit" ]]; then
         echo_warn "rev not recognized by git"
         echo_info "attempting to convert to git rev"
@@ -75,7 +50,7 @@ if [[ -n "$REV" ]]; then
         REV=$(hg2git thunderbird "$REV")
         if [[ -z "$REV" || "$REV" == "null" || "$REV" == *$'\n'* ]]; then
             echo_err "rev is not a valid git or mercurial hash"
-            exit 1 
+            exit 1
         fi
     fi
 
